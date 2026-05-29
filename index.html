@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكتبة بيان | حجز المذكرات الدراسية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e3a8a', // أزرق داكن (كحلي)
+                        secondary: '#2563eb', // أزرق فاتح
+                        accent: '#f59e0b', // برتقالي للأزرار والتميز
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+        body { font-family: 'Tajawal', sans-serif; scroll-behavior: smooth; }
+        /* تأثيرات خفيفة للكروت */
+        .teacher-card { transition: all 0.3s ease; }
+        .teacher-card:hover { transform: translateY(-5px); }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <nav class="bg-white shadow-md sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-book-open text-secondary text-2xl"></i>
+                <span class="text-2xl font-bold text-primary">مكتبة بيان</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="#" class="hidden md:block text-gray-600 hover:text-secondary font-medium text-sm border-b-2 border-transparent hover:border-secondary transition-colors">تواصل معنا</a>
+                <a href="admin.html" class="text-primary hover:text-secondary font-bold text-sm bg-blue-50 px-4 py-2 rounded-lg border border-blue-100 transition-colors"><i class="fa-solid fa-gear ml-1"></i> لوحة الإدارة</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-white border-b border-gray-100 py-16 relative overflow-hidden">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4 text-gray-900 leading-tight">مذكراتك الدراسية <br> <span class="text-secondary">بين يديك بسهولة</span></h1>
+            <p class="text-lg md:text-xl text-gray-500 mb-8 max-w-2xl mx-auto">اختر مدرسك، حدد مذكرتك، وسجل بياناتك لاستلامها فوراً من المكتبة بدون طوابير.</p>
+            <a href="#teachers-section" class="bg-primary hover:bg-blue-800 text-white font-bold py-3 px-8 rounded-full shadow-md transition-colors inline-flex items-center gap-2">
+                تصفح المدرسين <i class="fa-solid fa-arrow-down"></i>
+            </a>
+        </div>
+    </header>
+
+    <main id="teachers-section" class="container mx-auto px-4 py-12">
+        
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <h2 class="text-xl font-bold text-gray-700 flex items-center gap-2">
+                <i class="fa-solid fa-filter text-secondary"></i> تصفية المذكرات
+            </h2>
+            <div class="w-full md:w-auto flex flex-col md:flex-row gap-3">
+                <select id="stageFilter" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-secondary focus:border-secondary block w-full md:w-64 p-2.5 outline-none cursor-pointer">
+                    <option value="">جميع المراحل التعليمية</option>
+                    <option value="الإعدادية">المرحلة الإعدادية</option>
+                    <option value="الثانوية">المرحلة الثانوية</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="ابحث باسم المدرس..." class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-secondary focus:border-secondary block w-full md:w-64 p-2.5 outline-none">
+            </div>
+        </div>
+
+        <div id="teachersCardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <!-- سيتم إضافة كروت المدرسين والمذكرات هنا ديناميكياً -->
+        </div>
+    </main>
+
+    <footer class="bg-gray-900 text-white py-8 border-t-4 border-secondary mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-2xl font-bold mb-4">مكتبة بيان</h2>
+            <p class="text-gray-400 text-sm mb-4">جميع الحقوق محفوظة &copy; 2024 - نظام الحجز الإلكتروني</p>
+        </div>
+    </footer>
+
+    <div id="bookingModal" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex justify-center items-center px-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl transform scale-95 transition-transform" id="modalContent">
+            
+            <div class="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-primary">تأكيد طلب الحجز</h3>
+                <button onclick="closeBookingModal()" class="text-gray-400 hover:text-red-500 transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="bg-blue-50/50 p-4 mx-6 mt-4 rounded-xl border border-blue-100 flex gap-4 items-center">
+                <div class="bg-blue-100 p-3 rounded-lg text-secondary">
+                    <i class="fa-solid fa-chalkboard-user text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500 font-bold mb-1">حجز مذكرة من المدرس</p>
+                    <p id="modalTeacherName" class="text-sm font-bold text-gray-800">أ. محمد أحمد</p>
+                    <p id="modalPrice" class="text-sm text-secondary font-bold mt-1">0 ج.م</p>
+                </div>
+            </div>
+
+            <form class="p-6">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">المذكرة المراد حجزها <span class="text-red-500">*</span></label>
+                    <select id="modalNotebookSelect" onchange="updateModalPrice()" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-secondary focus:border-secondary block w-full p-2.5 outline-none transition-all" required>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="studentName">
+                        اسم الطالب (ثلاثي) <span class="text-red-500">*</span>
+                    </label>
+                    <input class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-secondary focus:border-secondary block w-full p-2.5 outline-none transition-all" id="studentName" type="text" placeholder="اكتب اسمك بالكامل" required>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="studyYearModal">
+                        السنة الدراسية <span class="text-red-500">*</span>
+                    </label>
+                    <select class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-secondary focus:border-secondary block w-full p-2.5 outline-none transition-all" id="studyYearModal" required>
+                        <option value="">اختر السنة الدراسية...</option>
+                        <option value="الصف الأول الإعدادي">الصف الأول الإعدادي</option>
+                        <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
+                        <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
+                        <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                        <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                        <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                    </select>
+                </div>
+
+                <div class="mb-6 flex gap-4">
+                    <div class="flex-1">
+                        <label class="block text-gray-700 text-sm font-bold mb-2" for="paidAmount">
+                            المبلغ المدفوع (ج.م)
+                        </label>
+                        <input class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-secondary focus:border-secondary block w-full p-2.5 outline-none transition-all" id="paidAmount" type="number" placeholder="مثال: 50" required min="0" oninput="calculateRemaining()">
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">
+                            المبلغ المتبقي
+                        </label>
+                        <div id="remainingAmountDisplay" class="bg-red-50 border border-red-200 text-red-600 font-bold text-sm rounded-lg block w-full p-2.5 text-center">0 ج.م</div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="submitBooking()" class="w-full bg-accent hover:bg-yellow-500 text-white font-bold py-3 rounded-xl shadow-md transition-colors flex justify-center items-center gap-2">
+                    تأكيد الحجز الآن <i class="fa-solid fa-check"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('bookingModal');
+        const modalContent = document.getElementById('modalContent');
+
+        function migrateData() {
+            let rawTeachers = JSON.parse(localStorage.getItem('byan_teachers')) || [];
+            let migrated = false;
+            let teachers = [];
+            rawTeachers.forEach(t => {
+                if (t.notebooks) { teachers.push(t); } else {
+                    migrated = true;
+                    let existing = teachers.find(m => m.name === t.name);
+                    let nb = { name: t.notebook || `مذكرة ${t.subject}`, price: t.price || 0 };
+                    if (existing) { if(!existing.notebooks.find(n => n.name === nb.name)) existing.notebooks.push(nb); } 
+                    else { teachers.push({ name: t.name, subject: t.subject, stage: t.stage, notebooks: [nb] }); }
+                }
+            });
+            if(migrated) localStorage.setItem('byan_teachers', JSON.stringify(teachers));
+            return teachers;
+        }
+
+        // فتح النافذة المنبثقة وتمرير بيانات المذكرة لها
+        function openBookingModal(teacherIndex) {
+            let teachers = migrateData();
+            let teacher = teachers[teacherIndex];
+
+            document.getElementById('modalTeacherName').innerText = teacher.name;
+            
+            let notebookSelect = document.getElementById('modalNotebookSelect');
+            notebookSelect.innerHTML = '<option value="">اختر المذكرة...</option>';
+            teacher.notebooks.forEach((nb, i) => {
+                notebookSelect.innerHTML += `<option value="${i}" data-price="${nb.price}">${nb.name} (${nb.price} ج.م)</option>`;
+            });
+            
+            document.getElementById('studyYearModal').value = '';
+            
+            document.getElementById('modalPrice').innerText = '0 ج.م';
+            document.getElementById('modalPrice').dataset.price = 0;
+            document.getElementById('paidAmount').value = '';
+            calculateRemaining();
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+            
+            // منع التمرير في الصفحة الخلفية
+            document.body.style.overflow = 'hidden';
+        }
+
+        // إغلاق النافذة المنبثقة
+        function closeBookingModal() {
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                // إعادة التمرير للصفحة
+                document.body.style.overflow = 'auto';
+            }, 200);
+        }
+
+        function updateModalPrice() {
+            let select = document.getElementById('modalNotebookSelect');
+            let option = select.options[select.selectedIndex];
+            if (option.value === "") {
+                document.getElementById('modalPrice').innerText = '0 ج.م';
+                document.getElementById('modalPrice').dataset.price = 0;
+                document.getElementById('paidAmount').value = '';
+            } else {
+                let price = option.dataset.price;
+                document.getElementById('modalPrice').innerText = price + ' ج.م';
+                document.getElementById('modalPrice').dataset.price = price;
+                document.getElementById('paidAmount').value = price;
+            }
+            calculateRemaining();
+        }
+
+        // حساب المبلغ المتبقي
+        function calculateRemaining() {
+            const price = parseFloat(document.getElementById('modalPrice').dataset.price) || 0;
+            const paid = parseFloat(document.getElementById('paidAmount').value) || 0;
+            let remaining = price - paid;
+            document.getElementById('remainingAmountDisplay').innerText = (remaining < 0 ? 0 : remaining) + ' ج.م';
+        }
+
+        // إرسال الطلب (محاكاة)
+        function submitBooking() {
+            const name = document.getElementById('studentName').value.trim();
+            const year = document.getElementById('studyYearModal').value;
+            const notebookSelect = document.getElementById('modalNotebookSelect');
+
+            if(name === '' || year === '' || notebookSelect.value === '') {
+                alert('برجاء ملء جميع البيانات المطلوبة (المذكرة، الاسم والسنة الدراسية)');
+                return;
+            }
+
+            // جلب بيانات المذكرة من النافذة المنبثقة
+            const teacher = document.getElementById('modalTeacherName').innerText.trim();
+            const notebook = notebookSelect.options[notebookSelect.selectedIndex].text.split(' (')[0];
+            const priceText = document.getElementById('modalPrice').innerText;
+            const priceValue = parseFloat(priceText) || 0;
+            const paidValue = parseFloat(document.getElementById('paidAmount').value) || 0;
+            const remainingValue = parseFloat(document.getElementById('remainingAmountDisplay').innerText) || 0;
+            
+            // تحديد حالة الدفع
+            let status = 'خالص';
+            if (priceValue === 0) status = 'مجاني';
+            else if (remainingValue > 0) status = 'دفع جزئي';
+
+            // إنشاء رقم حجز وتجهيز كائن الحجز
+            const bookingId = '#' + Math.floor(Math.random() * 90000 + 10000);
+            const newBooking = {
+                id: bookingId,
+                studentName: name,
+                teacher: teacher,
+                notebook: notebook,
+                year: year,
+                price: priceValue,
+                paid: paidValue,
+                remaining: remainingValue,
+                status: status
+            };
+
+            // حفظ البيانات في localStorage لربطها بلوحة التحكم
+            let bookings = JSON.parse(localStorage.getItem('byan_bookings')) || [];
+            bookings.unshift(newBooking);
+            localStorage.setItem('byan_bookings', JSON.stringify(bookings));
+
+            alert('تم تسجيل طلبك بنجاح! رقم الحجز الخاص بك هو: ' + bookingId + '\nسيتم الآن طباعة الفاتورة...');
+            closeBookingModal();
+            
+            // تفريغ الحقول
+            document.getElementById('studentName').value = '';
+
+            // طباعة الإيصال
+            printReceipt(newBooking);
+        }
+
+        // إغلاق النافذة عند الضغط خارجها
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeBookingModal();
+            }
+        });
+
+        // دالة طباعة الإيصال للطابعات الحرارية (الكاشير)
+        function printReceipt(bookingData) {
+            let iframe = document.getElementById('receiptPrinter');
+            if (!iframe) {
+                iframe = document.createElement('iframe');
+                iframe.id = 'receiptPrinter';
+                iframe.style.display = 'none';
+                document.body.appendChild(iframe);
+            }
+            
+            const d = new Date();
+            const dateStr = d.toLocaleDateString('ar-EG') + ' ' + d.toLocaleTimeString('ar-EG');
+            
+            const doc = iframe.contentWindow.document;
+            doc.open();
+            doc.write(`
+            <!DOCTYPE html>
+            <html lang="ar" dir="rtl">
+            <head>
+                <meta charset="UTF-8">
+                <title>طباعة إيصال حجز - مكتبة بيان</title>
+                <style>
+                    @media print { @page { margin: 0; } body { margin: 0.5cm; } }
+                    body { font-family: 'Tahoma', 'Arial', sans-serif; margin: 0; padding: 10px; width: 250px; font-size: 14px; color: #000; }
+                    .text-center { text-align: center; }
+                    .font-bold { font-weight: bold; }
+                    .border-bottom { border-bottom: 1px dashed #000; padding-bottom: 8px; margin-bottom: 8px; }
+                    .row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+                    .logo { font-size: 24px; font-weight: bold; margin-bottom: 5px; }
+                    .footer { text-align: center; font-size: 12px; margin-top: 15px; }
+                </style>
+            </head>
+            <body>
+                <div class="text-center border-bottom">
+                    <div class="logo">مكتبة بيان</div>
+                    <div>إيصال حجز مذكرة</div>
+                    <div style="font-size: 12px; margin-top: 5px;">${dateStr}</div>
+                </div>
+                <div class="border-bottom">
+                    <div class="row"><span>رقم الحجز:</span> <span class="font-bold">${bookingData.id}</span></div>
+                    <div class="row"><span>الاسم:</span> <span class="font-bold">${bookingData.studentName}</span></div>
+                    <div class="row"><span>السنة:</span> <span>${bookingData.year}</span></div>
+                </div>
+                <div class="border-bottom">
+                    <div class="row"><span>المدرس:</span> <span>${bookingData.teacher}</span></div>
+                    <div class="row"><span>المذكرة:</span> <span>${bookingData.notebook}</span></div>
+                </div>
+                <div class="border-bottom">
+                    <div class="row"><span>الإجمالي:</span> <span>${bookingData.price} ج.م</span></div>
+                    <div class="row"><span>المدفوع:</span> <span>${bookingData.paid} ج.م</span></div>
+                    <div class="row font-bold"><span>المتبقي:</span> <span>${bookingData.remaining} ج.م</span></div>
+                </div>
+                <div class="footer font-bold">
+                    <p style="margin: 0 0 5px 0;">شكراً لثقتكم بنا</p>
+                    <p style="margin: 0;">يرجى الاحتفاظ بالإيصال للاستلام</p>
+                </div>
+            </body>
+            </html>
+            `);
+            doc.close();
+            
+            iframe.contentWindow.focus();
+            setTimeout(() => {
+                iframe.contentWindow.print();
+            }, 250);
+        }
+
+        // ==========================================
+        // جلب البيانات الديناميكية وعرض الكروت
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTeachers(); // رسم الكروت عند تحميل الصفحة
+            
+            // تفعيل الفلتر والبحث الحي
+            document.getElementById('searchInput').addEventListener('input', renderTeachers);
+            document.getElementById('stageFilter').addEventListener('change', renderTeachers);
+        });
+
+        function renderTeachers() {
+            const container = document.getElementById('teachersCardsContainer');
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            const stageFilter = document.getElementById('stageFilter').value;
+            
+            let teachers = migrateData();
+            
+            // تطبيق التصفية والبحث
+            let filteredTeachers = teachers.filter(t => {
+                const matchesSearch = t.name.toLowerCase().includes(searchQuery) || t.subject.toLowerCase().includes(searchQuery);
+                const matchesStage = stageFilter === '' || t.stage === stageFilter;
+                return matchesSearch && matchesStage && t.notebooks && t.notebooks.length > 0;
+            });
+            
+            // عرض رسالة إذا كانت القائمة فارغة
+            if (filteredTeachers.length === 0) {
+                container.innerHTML = `
+                <div class="col-span-full py-16 text-center">
+                    <div class="inline-block bg-gray-100 rounded-full p-6 mb-4">
+                        <i class="fa-solid fa-folder-open text-4xl text-gray-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-600 mb-2">لا توجد مذكرات متاحة</h3>
+                    <p class="text-gray-500">لم يتم العثور على مذكرات مطابقة لبحثك، أو لم يتم إضافة مدرسين من لوحة الإدارة بعد.</p>
+                </div>`;
+                return;
+            }
+            
+            // رسم الكروت
+            let html = '';
+            teachers.forEach((teacher, index) => {
+                if (!filteredTeachers.includes(teacher)) return;
+                let badgeClass = teacher.stage === 'الإعدادية' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-blue-50 text-blue-700 border-blue-200';
+                let notebooksTags = teacher.notebooks.map(nb => `<span class="bg-gray-50 text-gray-600 border border-gray-200 px-3 py-1.5 rounded-lg text-xs font-medium">${nb.name}</span>`).join('');
+                html += `
+                <div class="teacher-card bg-white rounded-2xl p-6 border border-gray-100 relative shadow-sm hover:shadow-md transition-shadow flex flex-col items-center text-center">
+                    <span class="absolute top-4 right-4 ${badgeClass} border text-xs font-bold px-3 py-1 rounded-full">${teacher.stage}</span>
+                    <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(teacher.name)}&background=1e3a8a&color=fff&size=128" alt="المدرس" class="w-24 h-24 rounded-full border-4 border-blue-50 mb-3 shadow-sm">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-1">${teacher.name}</h3>
+                    <p class="text-sm text-gray-500 font-medium mb-5 bg-gray-50 px-4 py-1.5 rounded-full border border-gray-100"><i class="fa-solid fa-book text-secondary ml-1"></i> ${teacher.subject}</p>
+                    
+                    <div class="w-full mb-5 mt-auto">
+                        <p class="text-xs font-bold text-gray-400 mb-3">المذكرات المتاحة:</p>
+                        <div class="flex flex-wrap justify-center gap-2">${notebooksTags}</div>
+                    </div>
+                    
+                    <button onclick="openBookingModal(${index})" class="w-full bg-primary hover:bg-blue-900 text-white font-bold py-3 rounded-xl transition-colors flex justify-center items-center gap-2 mt-2 shadow-sm">
+                        <i class="fa-solid fa-cart-plus"></i> حجز الآن
+                    </button>
+                </div>`;
+            });
+            
+            container.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكتبة بيان | إضافة مذكرة</title>
+    <!-- استدعاء Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af', 
+                        secondary: '#475569',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+        body { font-family: 'Tajawal', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 flex h-screen overflow-hidden">
+
+    <!-- القائمة الجانبية -->
+    <aside class="w-64 bg-gray-900 text-white flex flex-col shadow-xl hidden md:flex z-20">
+        <div class="h-16 flex items-center justify-center border-b border-gray-800">
+            <h1 class="text-2xl font-bold text-white"><i class="fa-solid fa-book-open text-blue-500 ml-2"></i>مكتبة بيان</h1>
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+            <a href="index.html" class="flex items-center gap-3 text-blue-400 hover:bg-gray-800 hover:text-blue-300 px-4 py-3 rounded-lg transition-colors border border-gray-700 mb-4">
+                <i class="fa-solid fa-globe w-5"></i>
+                <span class="font-medium">عرض واجهة الموقع</span>
+            </a>
+            <a href="admin.html" class="flex items-center gap-3 text-gray-300 hover:bg-gray-800 hover:text-white px-4 py-3 rounded-lg transition-colors">
+                <i class="fa-solid fa-chart-pie w-5"></i>
+                <span class="font-medium">الرئيسية (التقارير)</span>
+            </a>
+            <a href="teachers.html" class="flex items-center gap-3 text-gray-300 hover:bg-gray-800 hover:text-white px-4 py-3 rounded-lg transition-colors">
+                <i class="fa-solid fa-users w-5"></i>
+                <span class="font-medium">إدارة المدرسين</span>
+            </a>
+            <a href="add-notebook.html" class="flex items-center gap-3 bg-blue-600 text-white px-4 py-3 rounded-lg transition-colors">
+                <i class="fa-solid fa-book-medical w-5"></i>
+                <span class="font-medium">إضافة مذكرة</span>
+            </a>
+            <a href="bookings.html" class="flex items-center gap-3 text-gray-300 hover:bg-gray-800 hover:text-white px-4 py-3 rounded-lg transition-colors">
+                <i class="fa-solid fa-address-book w-5"></i>
+                <span class="font-medium">تسجيلات الطلبة</span>
+            </a>
+        </nav>
+        <div class="p-4 border-t border-gray-800">
+            <a href="#" class="flex items-center gap-3 text-red-400 hover:bg-gray-800 hover:text-red-300 px-4 py-2 rounded-lg transition-colors">
+                <i class="fa-solid fa-right-from-bracket w-5"></i>
+                <span class="font-medium">تسجيل الخروج</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header class="h-16 bg-white shadow-sm flex items-center justify-between px-6 z-10">
+            <button class="md:hidden text-gray-600 hover:text-gray-900">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            <div class="hidden md:flex items-center bg-gray-100 rounded-lg px-3 py-2 w-96"></div>
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2 border-r pr-4 border-gray-200">
+                    <div class="text-left">
+                        <p class="text-sm font-bold text-gray-700">المدير العام</p>
+                        <p class="text-xs text-gray-500">Admin</p>
+                    </div>
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=1e40af&color=fff" alt="Admin" class="w-10 h-10 rounded-full border-2 border-gray-200">
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+            <!-- عنوان الصفحة وزر الإضافة العلوي -->
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold text-gray-800">قائمة المذكرات المضافة</h2>
+                <button onclick="openAddNotebookModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow transition-colors text-sm font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> إضافة مذكرة
+                </button>
+            </div>
+
+            <!-- جدول المذكرات -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-gray-800">جميع المذكرات المسجلة في النظام</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right">
+                        <thead class="bg-gray-50 text-gray-500 text-sm font-medium">
+                            <tr>
+                                <th class="py-4 px-6 border-b">اسم المذكرة</th>
+                                <th class="py-4 px-6 border-b">المدرس</th>
+                                <th class="py-4 px-6 border-b">المادة والمرحلة</th>
+                                <th class="py-4 px-6 border-b text-center">السعر</th>
+                                <th class="py-4 px-6 border-b text-center">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="notebooksTableBody" class="text-sm text-gray-700">
+                            <!-- سيتم إضافة المذكرات هنا ديناميكياً -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- نافذة منبثقة لإضافة مذكرة -->
+    <div id="addNotebookModal" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex justify-center items-center px-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="p-6 border-b border-gray-100 bg-blue-50/30 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-100 text-blue-600 p-2 rounded-lg text-lg">
+                        <i class="fa-solid fa-book-medical"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800">إضافة مذكرة جديدة</h3>
+                </div>
+                <button onclick="closeAddNotebookModal()" class="text-gray-400 hover:text-red-500 transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="addNotebookPageForm" class="p-6" onsubmit="submitPageAddNotebook(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">اختر المدرس <span class="text-red-500">*</span></label>
+                    <select id="pageNotebookTeacherSelect" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 outline-none" required>
+                        <option value="">جاري تحميل المدرسين...</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">اسم المذكرة <span class="text-red-500">*</span></label>
+                    <input type="text" id="pageNotebookNameInput" placeholder="مثال: مراجعة ليلة الامتحان" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 outline-none" required>
+                </div>
+                <div class="mb-8">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">السعر (ج.م) <span class="text-red-500">*</span></label>
+                    <input type="number" id="pageNotebookPriceInput" placeholder="مثال: 40" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 outline-none" required min="0">
+                </div>
+                <div class="flex gap-4">
+                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg transition-colors text-sm">
+                        <i class="fa-solid fa-save ml-1"></i> حفظ المذكرة
+                    </button>
+                    <button type="button" onclick="closeAddNotebookModal()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2.5 px-6 rounded-lg transition-colors text-center text-sm">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function migrateData() {
+            let rawTeachers = JSON.parse(localStorage.getItem('byan_teachers')) || [];
+            let teachers = [];
+            rawTeachers.forEach(t => {
+                if (t.notebooks) { teachers.push(t); } else {
+                    let existing = teachers.find(m => m.name === t.name);
+                    let nb = { name: t.notebook || `مذكرة ${t.subject}`, price: t.price || 0 };
+                    if (existing) { if(!existing.notebooks.find(n => n.name === nb.name)) existing.notebooks.push(nb); } 
+                    else { teachers.push({ name: t.name, subject: t.subject, stage: t.stage, notebooks: [nb] }); }
+                }
+            });
+            return teachers;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderNotebooks();
+        });
+
+        function renderNotebooks() {
+            const tbody = document.getElementById('notebooksTableBody');
+            let teachers = migrateData();
+            let html = '';
+            let hasNotebooks = false;
+            
+            teachers.forEach((t, tIndex) => {
+                if (t.notebooks && t.notebooks.length > 0) {
+                    t.notebooks.forEach((nb, nIndex) => {
+                        hasNotebooks = true;
+                        html += `
+                        <tr class="hover:bg-gray-50 transition-colors border-b">
+                            <td class="py-4 px-6 font-bold text-gray-800">${nb.name}</td>
+                            <td class="py-4 px-6">
+                                <div class="flex items-center gap-3">
+                                    <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(t.name)}&background=2563eb&color=fff" class="w-8 h-8 rounded-full">
+                                    <span class="font-bold text-blue-600">${t.name}</span>
+                                </div>
+                            </td>
+                            <td class="py-4 px-6">
+                                <div class="font-bold">${t.subject}</div>
+                                <div class="text-xs text-gray-500">${t.stage}</div>
+                            </td>
+                            <td class="py-4 px-6 text-center font-bold text-green-600">${nb.price} ج.م</td>
+                            <td class="py-4 px-6 text-center">
+                                <button onclick="deleteNb(${tIndex}, ${nIndex})" class="text-red-600 hover:text-red-800 bg-red-50 p-2 rounded-lg" title="حذف المذكرة"><i class="fa-solid fa-trash"></i></button>
+                            </td>
+                        </tr>
+                        `;
+                    });
+                }
+            });
+            
+            if (!hasNotebooks) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-12 text-center text-gray-500 font-bold">لا توجد مذكرات مضافة حالياً. اضغط على "إضافة مذكرة" بالأعلى.</td></tr>';
+            } else {
+                tbody.innerHTML = html;
+            }
+        }
+
+        function openAddNotebookModal() {
+            const select = document.getElementById('pageNotebookTeacherSelect');
+            let teachers = migrateData();
+            if (teachers.length === 0) select.innerHTML = '<option value="">لا يوجد مدرسين مسجلين، برجاء إضافة مدرس أولاً</option>';
+            else { select.innerHTML = '<option value="">اختر المدرس...</option>'; teachers.forEach((t, i) => { select.innerHTML += `<option value="${i}">${t.name} (${t.subject})</option>`; }); }
+            document.getElementById('addNotebookModal').classList.remove('hidden');
+        }
+
+        function closeAddNotebookModal() {
+            document.getElementById('addNotebookModal').classList.add('hidden');
+        }
+
+        function submitPageAddNotebook(event) {
+            event.preventDefault();
+            const index = document.getElementById('pageNotebookTeacherSelect').value;
+            if (index === '') return alert('برجاء اختيار المدرس');
+            let teachers = migrateData();
+            teachers[index].notebooks.push({ name: document.getElementById('pageNotebookNameInput').value.trim(), price: document.getElementById('pageNotebookPriceInput').value });
+            localStorage.setItem('byan_teachers', JSON.stringify(teachers));
+            alert('تمت إضافة المذكرة بنجاح!');
+            closeAddNotebookModal();
+            document.getElementById('addNotebookPageForm').reset();
+            renderNotebooks();
+        }
+
+        function deleteNb(tIndex, nIndex) {
+            if(confirm('هل أنت متأكد من حذف هذه المذكرة نهائياً؟')) {
+                let teachers = migrateData();
+                teachers[tIndex].notebooks.splice(nIndex, 1);
+                localStorage.setItem('byan_teachers', JSON.stringify(teachers));
+                renderNotebooks();
+            }
+        }
+    </script>
+</body>
+</html>

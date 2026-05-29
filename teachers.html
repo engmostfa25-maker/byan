@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكتبة بيان | إدارة المدرسين</title>
+    <!-- استدعاء Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- استدعاء أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        // إعدادات Tailwind لدعم الألوان المخصصة
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af', // أزرق احترافي
+                        secondary: '#475569',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+        body { font-family: 'Tajawal', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 flex h-screen overflow-hidden">
+
+    <!-- القائمة الجانبية (Sidebar) -->
+    <aside class="w-64 bg-gray-900 text-white flex flex-col shadow-xl hidden md:flex z-20">
+        <!-- شعار لوحة التحكم -->
+        <div class="h-16 flex items-center justify-center border-b border-gray-800">
+            <h1 class="text-2xl font-bold text-white"><i class="fa-solid fa-book-open text-blue-500 ml-2"></i>مكتبة بيان</h1>
+        </div>
+
+        <!-- روابط التنقل -->
+        <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+            <a href="index.html" class="flex items-center gap-3 text-blue-400 hover:bg-gray-800 hover:text-blue-300 px-4 py-3 rounded-lg transition-colors border border-gray-700 mb-4">
+                <i class="fa-solid fa-globe w-5"></i>
+                <span class="font-medium">عرض واجهة الموقع</span>
+            </a>
+            <a href="admin.html" class="flex items-center gap-3 text-gray-300 hover:bg-gray-800 hover:text-white px-4 py-3 rounded-lg transition-colors">
+                <i class="fa-solid fa-chart-pie w-5"></i>
+                <span class="font-medium">الرئيسية (التقارير)</span>
+            </a>
+            <a href="teachers.html" class="flex items-center gap-3 bg-blue-600 text-white px-4 py-3 rounded-lg transition-colors">
+                <i class="fa-solid fa-users w-5"></i>
+                <span class="font-medium">إدارة المدرسين</span>
+            </a>
+            <a href="add-notebook.html" class="flex items-center gap-3 text-gray-300 hover:bg-gray-800 hover:text-white px-4 py-3 rounded-lg transition-colors">
+                <i class="fa-solid fa-book-medical w-5"></i>
+                <span class="font-medium">إضافة مذكرة</span>
+            </a>
+            <a href="bookings.html" class="flex items-center gap-3 text-gray-300 hover:bg-gray-800 hover:text-white px-4 py-3 rounded-lg transition-colors">
+                <i class="fa-solid fa-address-book w-5"></i>
+                <span class="font-medium">تسجيلات الطلبة</span>
+            </a>
+        </nav>
+
+        <!-- تسجيل الخروج -->
+        <div class="p-4 border-t border-gray-800">
+            <a href="#" class="flex items-center gap-3 text-red-400 hover:bg-gray-800 hover:text-red-300 px-4 py-2 rounded-lg transition-colors">
+                <i class="fa-solid fa-right-from-bracket w-5"></i>
+                <span class="font-medium">تسجيل الخروج</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- المحتوى الرئيسي (Main Content) -->
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        
+        <!-- الشريط العلوي (Top Navbar) -->
+        <header class="h-16 bg-white shadow-sm flex items-center justify-between px-6 z-10">
+            <!-- زر إظهار القائمة للموبايل -->
+            <button class="md:hidden text-gray-600 hover:text-gray-900">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+
+            <!-- شريط البحث -->
+            <div class="hidden md:flex items-center bg-gray-100 rounded-lg px-3 py-2 w-96">
+                <i class="fa-solid fa-search text-gray-400 ml-2"></i>
+                <input type="text" placeholder="ابحث عن مدرس أو مادة..." class="bg-transparent border-none outline-none w-full text-sm">
+            </div>
+
+            <!-- معلومات الأدمن -->
+            <div class="flex items-center gap-4">
+                <button class="relative text-gray-500 hover:text-gray-700">
+                    <i class="fa-regular fa-bell text-xl"></i>
+                    <span class="absolute top-0 right-0 bg-red-500 w-2 h-2 rounded-full"></span>
+                </button>
+                <div class="flex items-center gap-2 border-r pr-4 border-gray-200">
+                    <div class="text-left">
+                        <p class="text-sm font-bold text-gray-700">المدير العام</p>
+                        <p class="text-xs text-gray-500">Admin</p>
+                    </div>
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=1e40af&color=fff" alt="Admin" class="w-10 h-10 rounded-full border-2 border-gray-200">
+                </div>
+            </div>
+        </header>
+
+        <!-- منطقة العمل (Workspace) -->
+        <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+            
+            <!-- عنوان الصفحة والأزرار -->
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl font-bold text-gray-800">إدارة المدرسين</h2>
+                <button onclick="openAddTeacherModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow transition-colors text-sm font-medium">
+                    <i class="fa-solid fa-plus ml-1"></i> إضافة مدرس
+                </button>
+            </div>
+
+            <!-- جدول المدرسين -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-gray-800">قائمة المدرسين المسجلين</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right">
+                        <thead class="bg-gray-50 text-gray-500 text-sm font-medium">
+                            <tr>
+                                <th class="py-4 px-6 border-b">اسم المدرس</th>
+                                <th class="py-4 px-6 border-b">المادة والمرحلة</th>
+                                <th class="py-4 px-6 border-b w-1/3">المذكرات</th>
+                                <th class="py-4 px-6 border-b text-center">عدد الحجوزات</th>
+                                <th class="py-4 px-6 border-b text-center">الإيرادات</th>
+                                <th class="py-4 px-6 border-b text-center">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teachersTableBody" class="text-sm text-gray-700">
+                            <!-- سيتم إضافة المدرسين هنا ديناميكياً -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- نافذة منبثقة لإضافة مدرس -->
+    <div id="addTeacherModal" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex justify-center items-center px-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-gray-800">إضافة مدرس جديد</h3>
+                <button onclick="closeAddTeacherModal()" class="text-gray-400 hover:text-red-500 transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form id="addTeacherForm" class="p-6" onsubmit="submitAddTeacher(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">اسم المدرس</label>
+                    <input type="text" id="teacherNameInput" placeholder="مثال: أ. محمود خالد" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 outline-none" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">المادة الدراسية</label>
+                    <input type="text" id="teacherSubjectInput" placeholder="مثال: اللغة العربية" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 outline-none" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">اسم المذكرة الأولى</label>
+                    <input type="text" id="teacherNotebookInput" placeholder="مثال: مذكرة المراجعة النهائية" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 outline-none" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">المرحلة التعليمية</label>
+                    <select id="teacherStageInput" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 outline-none" required>
+                        <option value="">اختر المرحلة...</option>
+                        <option>الإعدادية</option>
+                        <option>الثانوية</option>
+                    </select>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">سعر المذكرة (ج.م)</label>
+                    <input type="number" id="teacherPriceInput" placeholder="مثال: 50" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 outline-none" required min="0">
+                </div>
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg transition-colors">
+                        حفظ البيانات
+                    </button>
+                    <button type="button" onclick="closeAddTeacherModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2.5 rounded-lg transition-colors">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة لتعديل مدرس -->
+    <div id="editTeacherModal" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex justify-center items-center px-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-gray-800">تعديل بيانات المدرس</h3>
+                <button onclick="closeEditTeacherModal()" class="text-gray-400 hover:text-red-500 transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form id="editTeacherForm" class="p-6" onsubmit="submitEditTeacher(event)">
+                <input type="hidden" id="editTeacherIndex">
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">اسم المدرس</label>
+                    <input type="text" id="editTeacherNameInput" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 outline-none" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">المادة الدراسية</label>
+                    <input type="text" id="editTeacherSubjectInput" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 outline-none" required>
+                </div>
+                <div class="mb-8">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">المرحلة التعليمية</label>
+                    <select id="editTeacherStageInput" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 outline-none" required>
+                        <option value="">اختر المرحلة...</option>
+                        <option>الإعدادية</option>
+                        <option>الثانوية</option>
+                    </select>
+                </div>
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg transition-colors">حفظ التعديلات</button>
+                    <button type="button" onclick="closeEditTeacherModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2.5 rounded-lg transition-colors">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة لإضافة مذكرة إضافية لمدرس -->
+    <div id="addNotebookModal" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex justify-center items-center px-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="bg-gray-50 px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-gray-800">إضافة مذكرة جديدة</h3>
+                <button onclick="closeAddNotebookModal()" class="text-gray-400 hover:text-red-500 transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <form id="addNotebookForm" class="p-6" onsubmit="submitAddNotebook(event)">
+                <input type="hidden" id="addNotebookTeacherIndex">
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">اسم المذكرة</label>
+                    <input type="text" id="newNotebookNameInput" placeholder="مثال: مراجعة ليلة الامتحان" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 outline-none" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">السعر (ج.م)</label>
+                    <input type="number" id="newNotebookPriceInput" placeholder="مثال: 40" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-blue-600 block w-full p-2.5 outline-none" required min="0">
+                </div>
+                <div class="flex gap-3">
+                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg transition-colors">حفظ المذكرة</button>
+                    <button type="button" onclick="closeAddNotebookModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2.5 rounded-lg transition-colors">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function migrateData() {
+            let rawTeachers = JSON.parse(localStorage.getItem('byan_teachers')) || [];
+            let migrated = false;
+            let teachers = [];
+            rawTeachers.forEach(t => {
+                if (t.notebooks) { teachers.push(t); } else {
+                    migrated = true;
+                    let existing = teachers.find(m => m.name === t.name);
+                    let nb = { name: t.notebook || `مذكرة ${t.subject}`, price: t.price || 0 };
+                    if (existing) { if(!existing.notebooks.find(n => n.name === nb.name)) existing.notebooks.push(nb); } 
+                    else { teachers.push({ name: t.name, subject: t.subject, stage: t.stage, notebooks: [nb] }); }
+                }
+            });
+            if(migrated) localStorage.setItem('byan_teachers', JSON.stringify(teachers));
+            return teachers;
+        }
+
+        function openAddTeacherModal() {
+            document.getElementById('addTeacherModal').classList.remove('hidden');
+        }
+        function closeAddTeacherModal() {
+            document.getElementById('addTeacherModal').classList.add('hidden');
+        }
+
+        function submitAddTeacher(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('teacherNameInput').value.trim();
+            const subject = document.getElementById('teacherSubjectInput').value.trim();
+            const notebook = document.getElementById('teacherNotebookInput').value.trim();
+            const stage = document.getElementById('teacherStageInput').value;
+            const price = document.getElementById('teacherPriceInput').value;
+            
+            let teachers = migrateData();
+            let existingTeacher = teachers.find(t => t.name === name);
+            if (existingTeacher) {
+                existingTeacher.notebooks.push({ name: notebook, price: price });
+            } else {
+                teachers.unshift({ name, subject, stage, notebooks: [{ name: notebook, price: price }] });
+            }
+            localStorage.setItem('byan_teachers', JSON.stringify(teachers));
+
+            alert('تمت إضافة المدرس بنجاح!');
+            closeAddTeacherModal();
+            document.getElementById('addTeacherForm').reset();
+            renderTeachers();
+        }
+
+        function openAddNotebookModal(index) {
+            document.getElementById('addNotebookTeacherIndex').value = index;
+            document.getElementById('addNotebookModal').classList.remove('hidden');
+        }
+        function closeAddNotebookModal() {
+            document.getElementById('addNotebookModal').classList.add('hidden');
+        }
+
+        function submitAddNotebook(event) {
+            event.preventDefault();
+            const index = document.getElementById('addNotebookTeacherIndex').value;
+            const notebook = document.getElementById('newNotebookNameInput').value.trim();
+            const price = document.getElementById('newNotebookPriceInput').value;
+            let teachers = migrateData();
+            teachers[index].notebooks.push({ name: notebook, price: price });
+            localStorage.setItem('byan_teachers', JSON.stringify(teachers));
+            closeAddNotebookModal();
+            document.getElementById('addNotebookForm').reset();
+            renderTeachers();
+        }
+
+        function openEditTeacherModal(index) {
+            let teachers = migrateData();
+            let teacher = teachers[index];
+            document.getElementById('editTeacherIndex').value = index;
+            document.getElementById('editTeacherNameInput').value = teacher.name;
+            document.getElementById('editTeacherSubjectInput').value = teacher.subject;
+            document.getElementById('editTeacherStageInput').value = teacher.stage;
+            document.getElementById('editTeacherModal').classList.remove('hidden');
+        }
+
+        function closeEditTeacherModal() {
+            document.getElementById('editTeacherModal').classList.add('hidden');
+        }
+
+        function submitEditTeacher(event) {
+            event.preventDefault();
+            const originalName = document.getElementById('editOriginalName').value;
+            const originalNotebook = document.getElementById('editOriginalNotebook').value;
+            const newName = document.getElementById('editTeacherNameInput').value.trim();
+            const newSubject = document.getElementById('editTeacherSubjectInput').value.trim();
+            const newNotebook = document.getElementById('editTeacherNotebookInput').value.trim();
+            const newStage = document.getElementById('editTeacherStageInput').value;
+            const newPrice = document.getElementById('editTeacherPriceInput').value;
+            
+            let teachers = JSON.parse(localStorage.getItem('byan_teachers')) || [];
+            const index = teachers.findIndex(t => t.name === originalName && (t.notebook || '') === originalNotebook);
+            if (index > -1) {
+                teachers[index] = { name: newName, subject: newSubject, notebook: newNotebook, stage: newStage, price: newPrice };
+                localStorage.setItem('byan_teachers', JSON.stringify(teachers));
+                
+                let bookings = JSON.parse(localStorage.getItem('byan_bookings')) || [];
+                let bookingsUpdated = false;
+                bookings.forEach(b => {
+                    if ((b.teacher || '').trim() === originalName && (b.notebook || '').trim() === originalNotebook) {
+                        b.teacher = newName; b.notebook = newNotebook; bookingsUpdated = true;
+                    }
+                });
+                if(bookingsUpdated) localStorage.setItem('byan_bookings', JSON.stringify(bookings));
+                location.reload();
+            }
+        }
+
+        // تفعيل الحذف الفعلي للمدرس
+        function deleteTeacher(name, notebook) {
+            if(confirm('هل أنت متأكد من حذف هذه المذكرة نهائياً؟')) {
+                let teachers = JSON.parse(localStorage.getItem('byan_teachers')) || [];
+                const index = teachers.findIndex(t => t.name === name && (t.notebook || '') === notebook);
+                if(index > -1) {
+                    teachers.splice(index, 1);
+                    localStorage.setItem('byan_teachers', JSON.stringify(teachers));
+                    location.reload();
+                }
+            }
+        }
+
+        // جلب المدرسين السابق حفظهم عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            const tbody = document.getElementById('teachersTableBody');
+            let teachers = JSON.parse(localStorage.getItem('byan_teachers')) || [];
+            let bookings = JSON.parse(localStorage.getItem('byan_bookings')) || [];
+            
+            let html = '';
+            teachers.forEach(teacher => {
+                let stageClass = teacher.stage === 'الإعدادية' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700';
+                let notebookName = teacher.notebook || `مذكرة ${teacher.subject} (${teacher.stage})`;
+                let teacherBookingsCount = bookings.filter(b => (b.teacher || '').trim() === teacher.name.trim() && (b.notebook || '').trim() === notebookName.trim()).length;
+                let formattedCount = teacherBookingsCount.toLocaleString('en-US'); // تنسيق الرقم (مثال: 1,000)
+                let teacherRevenue = bookings.filter(b => (b.teacher || '').trim() === teacher.name.trim() && (b.notebook || '').trim() === notebookName.trim() && b.status === 'خالص').reduce((sum, b) => sum + (parseFloat(b.price) || 0), 0);
+                html += `
+                <tr class="hover:bg-blue-50 transition-colors border-b bg-blue-50/30">
+                    <td class="py-4 px-6"><div class="flex items-center gap-3"><img src="https://ui-avatars.com/api/?name=${encodeURIComponent(teacher.name)}&background=2563eb&color=fff" class="w-10 h-10 rounded-full"><span class="font-bold">${teacher.name} <span class="text-[10px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full mr-1">جديد</span></span></div></td>
+                    <td class="py-4 px-6">
+                        <div class="font-bold text-gray-800">${teacher.subject}</div>
+                        <div class="text-xs text-gray-500">${notebookName}</div>
+                    </td>
+                    <td class="py-4 px-6"><span class="${stageClass} px-2 py-1 rounded text-xs">${teacher.stage}</span></td>
+                    <td class="py-4 px-6 text-center font-bold">
+                        <a href="bookings.html?teacher=${encodeURIComponent(teacher.name)}&notebook=${encodeURIComponent(notebookName)}" class="bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white px-3 py-1.5 rounded-lg text-xs transition-colors inline-block cursor-pointer" title="مراجعة الحجوزات">${formattedCount} <i class="fa-solid fa-eye ml-1"></i></a>
+                    </td>
+                    <td class="py-4 px-6 text-center font-bold text-green-600">${teacherRevenue.toLocaleString('en-US')} ج.م</td>
+                    <td class="py-4 px-6 text-center"><button class="text-blue-600 hover:text-blue-800 bg-blue-50 p-2 rounded-lg mr-1"><i class="fa-solid fa-pen"></i></button><button class="text-red-600 hover:text-red-800 bg-red-50 p-2 rounded-lg" onclick="deleteTeacher('${teacher.name}', '${notebookName}')"><i class="fa-solid fa-trash"></i></button></td>
+                </tr>`;
+            });
+            if (html !== '') tbody.insertAdjacentHTML('afterbegin', html);
+        });
+    </script>
+</body>
+</html>
